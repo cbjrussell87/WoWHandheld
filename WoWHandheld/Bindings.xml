@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="WOWHANDHELD_RADIAL" header="WOWHANDHELD" category="ADDONS">
+		WoWHandheld_ToggleRadial()
+	</Binding>
+	<Binding name="WOWHANDHELD_OPTIONS" category="ADDONS">
+		WoWHandheld_ToggleOptions()
+	</Binding>
+</Bindings>
