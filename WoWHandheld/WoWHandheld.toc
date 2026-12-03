@@ -1,13 +1,20 @@
 ## Interface: 16001
 ## Title: WoW Handheld
-## Notes: Controller and handheld quality-of-life for WoW Forever (ROG Xbox Ally X, Steam Deck, ...)
+## Notes: Rotation helper, practice coach and one-tap button presets for controller play on WoW Forever. Works with Controller Forever or the game's own gamepad bars.
 ## Author: Chris
-## Version: 0.1.0
+## Version: 0.2.0
 ## SavedVariables: WoWHandheldDB
+## OptionalDeps: ControllerForever
 ## AddonCompartmentFunc: WoWHandheld_ToggleOptions
-## IconTexture: Interface\Icons\INV_Misc_Map_01
+## IconTexture: Interface\Icons\Spell_Nature_LightningShield
 
 Core.lua
 Tweaks.lua
-Radial.lua
+Spells.lua
+Data\Shaman.lua
+Spec.lua
+Buttons.lua
+Rotation.lua
+HUD.lua
+Guide.lua
 Options.lua

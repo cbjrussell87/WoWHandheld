@@ -12,5 +12,5 @@ g = lua.globals()
 if not g.loadstring:
     lua.execute("loadstring = load; math.atan2 = math.atan2 or math.atan")
 g.FILES = lua.table_from(files)
-g.SOURCES = lua.table_from({f: (addon / f).read_text() for f in files})
+g.SOURCES = lua.table_from({f: (addon / f.replace("\\", "/")).read_text() for f in files})
 print(lua.execute((root / "tests" / "smoke.lua").read_text()))

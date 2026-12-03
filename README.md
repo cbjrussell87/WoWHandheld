@@ -1,28 +1,38 @@
 # WoW Handheld
 
-Controller and handheld quality-of-life addon for **WoW Forever** (interface 16001), built for the
-ROG Xbox Ally X. It works alongside the native Gamepad UI instead of replacing it.
+Rotation helper, practice coach and one-tap button presets for controller play on **WoW Forever**
+(interface 16001). Built on a ROG Xbox Ally X. It adds to the native Gamepad UI and is meant to run
+next to Controller Forever; it does not replace either.
 
 ## Install
 
 Copy the `WoWHandheld` folder to `World of Warcraft\_forever_\Interface\AddOns\`.
 
-## Features (v0.1)
+## What it does
 
-- **Radial menu** – map, bags, character, spellbook, quests, sort bags, mark spot, options.
-  Aim with the stick or D-pad, A selects, B closes. Not available in combat.
-- **Handheld scaling** – UI scale, chat font size, tooltip scale.
-- **Map speed** – multipliers for the native gamepad map scroll and zoom speed.
-- **Vendor automation** – sell grey items, auto-repair. Auto-loot toggle.
-- **Options panel** – D-pad and touchscreen friendly.
+- **Rotation prompt** – shows the next spell and the controller button that casts it, with the two
+  after it. Built from what the game lets addons read in combat (usable, in range, own cast timers).
+- **Upkeep reminders** – weapon imbue, shield and missing totems.
+- **Quick setup** – puts the preset for your spec on your buttons in one tap, with undo.
+- **Class guide** – the priority in plain words, how the buttons are laid out, and practice stats.
+- **Practice coach** – counts how often your press matched the prompt.
+- **Healer legend** – as a healer in a group, a cheat sheet of which button is which heal.
+- **Threat bar** – in groups, your threat on the current target.
+- **Handheld tweaks** – UI, chat and tooltip scale, and the native gamepad map's scroll/zoom speed.
+
+Presets so far: **Shaman – Enhancement and Restoration**. The spec is picked from your talents, or
+set it in options.
 
 ## Opening it
 
-- Key Bindings > AddOns > *Toggle radial menu* / *Toggle handheld options*
-- Addon compartment button
+- Addon compartment button, or
+- Key Bindings > AddOns > *Toggle handheld options* / *Toggle class guide*, or
 - `/wh` (avoid with Chat Style = Classic: addon slash commands can freeze the Forever client)
 
-In the options panel, *Radial button* captures a pad button directly.
+## Adding a class
+
+Presets are plain tables in `WoWHandheld/Data/`. Copy `Shaman.lua`, list spells by name, and add
+the file to `WoWHandheld.toc`.
 
 ## Development
 

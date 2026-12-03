@@ -10,18 +10,23 @@
 local ADDON, NS = ...
 
 BINDING_HEADER_WOWHANDHELD = "WoW Handheld"
-BINDING_NAME_WOWHANDHELD_RADIAL = "Toggle radial menu"
 BINDING_NAME_WOWHANDHELD_OPTIONS = "Toggle handheld options"
+BINDING_NAME_WOWHANDHELD_GUIDE = "Toggle class guide"
 
 local defaults = {
-    scale   = { enabled = false, ui = 1.0, chatFont = 16, tooltip = 1.15 },
-    map     = { scroll = 1.0, zoom = 1.0 },   -- multipliers on the game's default gamepad map speeds
-    tweaks  = { sellJunk = true, repair = true, autoLoot = true },
-    radial  = {
-        key = false,          -- gamepad button name (e.g. "PADRSTICK"); false = use the Key Bindings menu
-        stick = 2,            -- stick that aims the radial: 1 = left, 2 = right
-        slots = { "MAP", "BAGS", "CHARACTER", "SPELLBOOK", "QUESTS", "SORT", "WAYPOINT", "OPTIONS" },
+    scale    = { enabled = false, ui = 1.0, chatFont = 16, tooltip = 1.15 },
+    map      = { scroll = 1.0, zoom = 1.0 },   -- multipliers on the game's default gamepad map speeds
+    rotation = {
+        enabled = true,
+        spec = "AUTO",        -- "AUTO" or a spec key from the class data (e.g. "ENHANCEMENT")
+        reminders = true,     -- weapon imbue / shield / totem reminders
+        totems = true,
+        coach = true,         -- streak and accuracy under the prompt
+        legend = false,       -- always-on list of your buttons
+        scale = 1.0,
+        x = 0, y = -140,      -- offset from screen centre
     },
+    threat   = { enabled = true },
 }
 
 local function merge(dst, src)
@@ -82,7 +87,7 @@ NS:On("PLAYER_LOGIN", function()
     end
     if not NS.db.seenIntro then
         NS.db.seenIntro = true
-        NS:Print("bind 'Toggle radial menu' under Key Bindings > AddOns, or open options from the addon compartment.")
+        NS:Print("open options from the addon compartment, or bind 'Toggle handheld options' under Key Bindings > AddOns.")
     end
 end)
 
