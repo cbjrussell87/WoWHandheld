@@ -232,5 +232,63 @@ check(at("Healing Wave") == "RT + A" and at("Chain Heal") == "RT + B", "resto ma
 combat = false; WoWHandheld_ToggleGuide(); fire("PLAYER_REGEN_DISABLED")
 check(not gf:IsShown() and binds[gf] == nil, "combat start closes guide")
 
+-- Controller Forever bridge (a stand-in with the handful of functions the bridge calls)
+combat, grouped = false, false
+WoWHandheldDB.rotation.spec = "ENHANCEMENT"; NS.Spec:Refresh(); spec = NS.Spec:Get()
+actions = {}
+local cfSlots = { cfcombat = { A = { actionType = "macro", macroText = "/dance", face = "A" } }, none = {} }
+local noted, refreshed, lockOn = 0, 0, false
+ControllerForever = {
+    refuseBindChange = function() return lockOn end,
+    Conditional = {
+        getFormSlot = function(face, set) return cfSlots[set] and cfSlots[set][face] end,
+        getEffectiveSlot = function(face, set)
+            local own = cfSlots[set] and cfSlots[set][face]
+            return own or cfSlots.none[face]
+        end,
+        updateFormSlot = function(face, set, changes)
+            if lockOn then return nil, "locked" end
+            cfSlots[set] = cfSlots[set] or {}; cfSlots[set][face] = changes; return changes
+        end,
+        clearFormSlot = function(face, set) cfSlots[set][face] = nil end,
+    },
+    RuleBar = { faceCombatMode = function() return "combat" end, currentForm = function() return "none" end },
+    Shoulders = {
+        isKeyEnabled = function(key) return key == "LB" end,
+        getEffectiveAction = function(key, layer)
+            if key == "LB" and layer == "rt" then return { actionType = "spell", spellID = known["Purge"] } end
+        end,
+    },
+    SlotGuard = { noteOwnWrite = function() noted = noted + 1 end },
+    Defaults = { refreshAfter = function() refreshed = refreshed + 1 end },
+}
+local CFB = B.ControllerForever
+check(B:Active() == CFB, "Controller Forever backend takes over when present")
+plan = CFB.plan(spec)
+check(at("Stormstrike") == "A" and at("Earth Shock") == "X" and at("Lightning Bolt") == "RT + A"
+    and at("Ghost Wolf") == "LT + A", "CF layout: main on bare faces, got " .. tostring(at("Stormstrike")))
+for _, p in ipairs(plan) do check(p.layer ~= "LT+RT", "LT+RT left to CF wheels") end
+lockOn = true
+check(CFB.apply(plan) == nil, "respects Lock My Binds")
+lockOn = false
+local placed = CFB.apply(plan)
+check(placed == #plan, "all placed, got " .. tostring(placed))
+check(cfSlots.cfcombat.A.spellID == known["Stormstrike"] and cfSlots.none.A == nil, "faces go to the combat set")
+check(noted == #plan - 4 and refreshed == 1, "slot guard told, CF refreshed once")
+now = now + 2
+hit = B:Find(known["Stormstrike"])
+check(hit and hit.key == "PAD1" and hit.layer == nil, "prompt reads CF face bind")
+hit = B:Find(known["Purge"])
+check(hit and hit.key == "PADLSHOULDER" and hit.layer == "RT", "prompt reads CF extra button")
+hit = B:Find(known["Lightning Bolt"])
+check(hit and hit.key == "PAD1" and hit.layer == "RT", "native slots still read with CF")
+check(CFB.undo() and cfSlots.cfcombat.A.macroText == "/dance" and cfSlots.cfcombat.X == nil, "undo restores CF faces")
+now = now + 2
+check(B:Find(known["Lightning Bolt"]) == nil, "undo clears native slots")
+WoWHandheld_ToggleGuide(); check(gf.body.text:find("combat set"), "guide explains the combat set"); WoWHandheld_ToggleGuide()
+ControllerForever.Conditional.updateFormSlot = nil   -- a CF update renamed something
+check(B:Active() == B.Native, "falls back to the game's bars when CF internals change")
+ControllerForever = nil
+
 for _, p in ipairs(printed) do check(not p:find("ff5555"), "error printed: " .. p) end
 return "all smoke checks passed"

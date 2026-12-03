@@ -12,7 +12,7 @@ local TEXT = {
     PAD1 = "A", PAD2 = "B", PAD3 = "X", PAD4 = "Y",
     PADDUP = "Up", PADDDOWN = "Down", PADDLEFT = "Left", PADDRIGHT = "Right",
     PADLTRIGGER = "LT", PADRTRIGGER = "RT", PADLSHOULDER = "LB", PADRSHOULDER = "RB",
-    PADLSTICK = "L3", PADRSTICK = "R3", PADPADDLE1 = "P1", PADPADDLE2 = "P2", PADPADDLE3 = "P3", PADPADDLE4 = "P4",
+    PADLSTICK = "L3", PADRSTICK = "R3", PADPADDLE1 = "R4", PADPADDLE2 = "L4", PADPADDLE3 = "R5", PADPADDLE4 = "L5",
 }
 local LAYER_KEYS = { LT = { "PADLTRIGGER" }, RT = { "PADRTRIGGER" }, ["LT+RT"] = { "PADLTRIGGER", "PADRTRIGGER" },
     LB = { "PADLSHOULDER" }, RB = { "PADRSHOULDER" } }
@@ -181,14 +181,16 @@ local function pickup(kind, id)
     return true
 end
 
-function Native.apply(plan)
-    if InCombatLockdown() then return nil, "not in combat" end
+-- Put spells into storage slots; returns what was there before, and how many were placed.
+-- note(storage) is called before each write (Controller Forever's slot guard wants to know).
+function Native.place(items, note)
     local page, backup, placed = currentPage(), {}, 0
-    for _, item in ipairs(plan) do
+    for _, item in ipairs(items) do
         local storage = storageFor(page, item.slot)
         if storage then
             local kind, id = GetActionInfo(storage)
             backup[#backup + 1] = { storage = storage, kind = kind, id = id }
+            if note then note(storage) end
             ClearCursor()
             C_Spell.PickupSpell(item.id)
             PlaceAction(storage)
@@ -196,15 +198,12 @@ function Native.apply(plan)
             placed = placed + 1
         end
     end
-    NS.db.nativeBackup = backup
-    B:Invalidate()
-    return placed
+    return backup, placed
 end
 
-function Native.undo()
-    local backup = NS.db.nativeBackup
-    if not backup or InCombatLockdown() then return false end
+function Native.restore(backup, note)
     for _, old in ipairs(backup) do
+        if note then note(old.storage) end
         ClearCursor()
         if old.kind and pickup(old.kind, old.id) then
             PlaceAction(old.storage)
@@ -213,9 +212,24 @@ function Native.undo()
         end
         ClearCursor()
     end
+end
+
+function Native.apply(plan)
+    if InCombatLockdown() then return nil, "you are in combat" end
+    local backup, placed = Native.place(plan)
+    NS.db.nativeBackup = backup
+    B:Invalidate()
+    return placed
+end
+
+function Native.undo()
+    local backup = NS.db.nativeBackup
+    if not backup or InCombatLockdown() then return false end
+    Native.restore(backup)
     NS.db.nativeBackup = nil
     B:Invalidate()
     return true
 end
 
+Native.group, Native.describe, Native.FACE, Native.DPAD = group, describe, FACE, DPAD
 table.insert(B.backends, Native)

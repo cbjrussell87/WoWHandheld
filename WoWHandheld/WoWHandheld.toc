@@ -14,6 +14,7 @@ Spells.lua
 Data\Shaman.lua
 Spec.lua
 Buttons.lua
+Bridge_ControllerForever.lua
 Rotation.lua
 HUD.lua
 Guide.lua

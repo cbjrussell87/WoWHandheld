@@ -23,7 +23,9 @@ local pages = {
                 return "Turn on the Gamepad UI first (Options > Gameplay > Controller), then come back here."
             end
             local lines = { "This puts your " .. spec.label .. " spells on these buttons, using " .. backend.name .. ".",
-                "Anything already on those buttons is saved so you can undo it.", "" }
+                "Anything already on those buttons is saved so you can undo it." }
+            if backend.note then lines[#lines + 1] = backend.note() end
+            lines[#lines + 1] = ""
             local plan = backend.plan(spec)
             if #plan == 0 then lines[#lines + 1] = "No known spells from this preset yet." end
             for _, item in ipairs(plan) do lines[#lines + 1] = glyphLine(item) end

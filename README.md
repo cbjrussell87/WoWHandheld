@@ -20,6 +20,18 @@ Copy the `WoWHandheld` folder to `World of Warcraft\_forever_\Interface\AddOns\`
 - **Threat bar** – in groups, your threat on the current target.
 - **Handheld tweaks** – UI, chat and tooltip scale, and the native gamepad map's scroll/zoom speed.
 
+## With Controller Forever
+
+If Controller Forever is installed, the prompt reads its binds (A/B/X/Y alone, LB/RB, sticks and
+paddles) as well as the game's slots, and quick setup puts your four main spells on A, X, B, Y with
+no trigger. When Controller Forever's combat set is on, they go there, so those buttons keep Jump
+and Interact outside a fight.
+
+Controller Forever has no published API, so `Bridge_ControllerForever.lua` calls a few of its
+internal functions (the ones its own Easy Setup uses). If an update renames them the bridge turns
+itself off and the addon falls back to the game's bars. None of Controller Forever's code is
+included in this repository.
+
 Presets so far: **Shaman – Enhancement and Restoration**. The spec is picked from your talents, or
 set it in options.
 
